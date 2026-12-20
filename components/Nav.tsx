@@ -6,6 +6,7 @@ import { LangToggle, T } from "./lang.tsx";
 const LINKS = [
   { href: "/new", hi: "नया पासपोर्ट", en: "New passport" },
   { href: "/mine", hi: "मेरा सामान", en: "My work" },
+  { href: "/find", hi: "टैग जांचें", en: "Check a tag" },
   { href: "/verify", hi: "समिति", en: "Reviewers" },
 ];
 

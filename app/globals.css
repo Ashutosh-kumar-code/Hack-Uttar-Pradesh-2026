@@ -211,6 +211,8 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
   .row-links { grid-column: 2; display: flex; gap: 1.2rem; }
 }
 @media (max-width: 520px) {
+  .nav nav { gap: .5rem; font-size: .94rem; }
+  .nav nav a { white-space: nowrap; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1rem; }
   .mrz { letter-spacing: .26em; }
   .fields { grid-template-columns: minmax(0, 1fr); }

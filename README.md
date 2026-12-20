@@ -9,7 +9,7 @@ Built for Hack Uttar Pradesh 2026, track: ODOP & Cultural Heritage Tech.
 1. **Speak** (`/new`): photo, then up to 60 seconds of speech. Facts are pulled from the words: name, craft, district, material, method, days, price. Anything not said stays blank.
 2. **Check the price**: the form shows what the maker earns per day at that price.
 3. **Review** (`/verify`): the cooperative hears the recording and sees questions worth asking, such as a craft rarely made in that district, or a form that contradicts the recording. It approves, or sends the record back with a note.
-4. **Scan** (`/p/CODE`): the buyer's own browser verifies the seal. The printable tag is at `/p/CODE/tag`.
+4. **Scan** (`/p/CODE`): the buyer's own browser verifies the seal. The printable tag is at `/p/CODE/tag`. If the QR will not scan, the printed number works at `/find`.
 
 ## The seal
 
