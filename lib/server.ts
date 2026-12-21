@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { CRAFTS, MATERIALS, TECHNIQUES } from "./crafts.ts";
@@ -10,9 +10,6 @@ import { BadInput, store, type Row } from "./store.ts";
 import type { Passport } from "./types.ts";
 
 const CODE = /^[A-Z0-9-]{4,12}$/;
-const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-export const newCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
-export const newOwnerToken = () => randomBytes(24).toString("base64url");
 
 /** What anyone may see. Costs and ownership stay behind. */
 export function toPublic({ ownerHash: _, ...p }: Row): Passport {

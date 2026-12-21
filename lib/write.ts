@@ -1,7 +1,7 @@
 import { craftOf, materialOf, techniqueOf } from "./crafts.ts";
 import { districtOf } from "./districts.ts";
-import { fold } from "./parse.ts";
-import type { Both, Facts } from "./types.ts";
+import { fold, parseSpeech } from "./parse.ts";
+import type { Both, Draft, Facts } from "./types.ts";
 
 /** Listing text built only from known facts. Hindi phrasing avoids gendered verbs. */
 export function writeListing(f: Facts): { title: Both; story: Both } {
@@ -38,4 +38,10 @@ export function writeListing(f: Facts): { title: Both; story: Both } {
     en.push(`It took ${f.days} ${f.days === 1 ? "day" : "days"} to finish.`);
   }
   return { title, story: { hi: hi.join(" "), en: en.join(" ") } };
+}
+
+/** Words to listing, entirely on the device. */
+export function draftFrom(transcript: string): Draft {
+  const facts = parseSpeech(transcript);
+  return { ...facts, ...writeListing(facts), transcript };
 }

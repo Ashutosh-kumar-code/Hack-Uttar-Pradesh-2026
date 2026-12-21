@@ -85,7 +85,11 @@ function fileStore(): Store {
     get: async (code) => (await read()).find((r) => r.code === code) ?? null,
     list: async (status, limit) =>
       (await read()).filter((r) => r.status === status).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit),
-    insert: (row) => change((rows) => void rows.push(row)),
+    insert: (row) =>
+      change((rows) => {
+        if (rows.some((r) => r.code === row.code)) throw new Error(`${row.code} already exists`);
+        rows.push(row);
+      }),
     replace: (row, from) =>
       change((rows) => {
         const i = rows.findIndex((r) => r.code === row.code && r.status === from);

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { runChecks } from "../lib/checks.ts";
 import { DISTRICTS } from "../lib/districts.ts";
 import { CRAFTS } from "../lib/crafts.ts";
-import { readCode } from "../lib/code.ts";
+import { codeFor, readCode } from "../lib/code.ts";
 import { weave } from "../lib/motif.ts";
 import { parseSpeech, readNumber } from "../lib/parse.ts";
 import { addEntry, digest, fingerprint, logIntact, publicKeyOf, sealValid, sign } from "../lib/seal.ts";
@@ -65,6 +65,13 @@ test("tag numbers are read however they are typed", () => {
   for (const typed of ["GJVRPD8W", " gjvr pd8w ", "GJVR-PD8W", "gjvr–pd८w"]) assert.equal(readCode(typed), "GJVRPD8W");
   for (const typed of ["NAMUNA-1", "namuna 1", "Namuna1"]) assert.equal(readCode(typed), "NAMUNA-1");
   assert.equal(readCode(" - "), "");
+});
+
+test("one token, one tag number", () => {
+  const numbers = Array.from({ length: 500 }, (_, i) => codeFor(String(i)));
+  assert.equal(new Set(numbers).size, 500);
+  assert.equal(codeFor("7"), numbers[7]);
+  for (const n of numbers) assert.match(n, /^[A-HJKMNP-Z2-9]{8}$/);
 });
 
 const secret = "11".repeat(32);

@@ -11,6 +11,10 @@ Built for Hack Uttar Pradesh 2026, track: ODOP & Cultural Heritage Tech.
 3. **Review** (`/verify`): the cooperative hears the recording and sees questions worth asking, such as a craft rarely made in that district, or a form that contradicts the recording. It approves, or sends the record back with a note.
 4. **Scan** (`/p/CODE`): the buyer's own browser verifies the seal. The printable tag is at `/p/CODE/tag`. If the QR will not scan, the printed number works at `/find`.
 
+## Weak networks
+
+Listings are built from words on the phone itself. A finished passport is stored in IndexedDB before it is sent, and goes out when the network returns. The phone's secret token decides the tag number, so a repeated request cannot create a duplicate. The page must already be open to work offline, and speech recognition itself needs a connection; typing does not.
+
 ## The seal
 
 - Every visible fact, plus SHA-256 hashes of the photo and voice clip, goes into one fixed-order string (`lib/seal.ts`).
@@ -34,7 +38,8 @@ No keys are needed locally. Records go to `./data`. Speech uses the browser's re
 
 1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
 2. Run `npm run keys`.
-3. Set every variable in `.env.example` on Vercel. `GEMINI_API_KEY` is optional.
+3. Copy `.env.example` to `.env.local`, fill it in, and run `npm run check`. It names anything still missing.
+4. Set the same variables on Vercel. `GEMINI_API_KEY` is optional.
 
 Keep `SIGNING_KEY` private and unchanged. Changing it invalidates every passport already issued.
 

@@ -5,11 +5,6 @@ import { fold, parseSpeech } from "./parse.ts";
 import type { Draft } from "./types.ts";
 import { writeListing } from "./write.ts";
 
-export function draftFrom(transcript: string): Draft {
-  const facts = parseSpeech(transcript);
-  return { ...facts, ...writeListing(facts), transcript };
-}
-
 const keys = (list: { key: string }[]) => list.map((t) => t.key).join(", ");
 const PROMPT = `You will hear an artisan from Uttar Pradesh, India describe one handmade product in Hindi, Bhojpuri, Awadhi or Hinglish.
 Return JSON: {"transcript": string in Devanagari, exactly what was said,

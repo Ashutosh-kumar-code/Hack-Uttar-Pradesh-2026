@@ -4,9 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CRAFTS, MATERIALS, TECHNIQUES } from "@/lib/crafts.ts";
 import { DISTRICTS } from "@/lib/districts.ts";
 import type { Draft, Passport } from "@/lib/types.ts";
-import { writeListing } from "@/lib/write.ts";
+import { draftFrom, writeListing } from "@/lib/write.ts";
 import { T } from "./lang.tsx";
-import { remember, send, tokenFor } from "./mine.ts";
+import { Later, send, tokenFor } from "./mine.ts";
+import { CHANGED, deliver, discard, keep, pack, waiting } from "./outbox.ts";
 import { Recorder } from "./Recorder.tsx";
 
 const SAVED = "hunar.draft";
@@ -51,6 +52,7 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
+  const [held, setHeld] = useState(false); // saved on the phone, not sent yet
 
   useEffect(() => {
     if (edit) {
@@ -72,6 +74,14 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
   useEffect(() => {
     if (typed && !edit && step !== "done") sessionStorage.setItem(SAVED, typed);
   }, [typed, edit, step]);
+
+  useEffect(() => {
+    if (!held) return;
+    const look = () => void waiting().then((all) => setHeld(all.some((w) => w.code === code)));
+    look();
+    addEventListener(CHANGED, look);
+    return () => removeEventListener(CHANGED, look);
+  }, [held, code]);
 
   async function attempt(work: () => Promise<void>) {
     setBusy(true);
@@ -95,11 +105,14 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
   });
 
   const understand = (text: string, clip: Blob | null) => attempt(async () => {
-    const form = new FormData();
-    if (text) form.set("text", text);
-    else if (clip) form.set("audio", clip);
-    else throw new Error("कुछ सुनाई नहीं दिया। दोबारा बोलें या नीचे लिखें / Nothing was heard. Speak again or type below");
-    const result = await send<Draft>("/api/listen", { method: "POST", body: form });
+    if (!text && !clip) throw new Error("कुछ सुनाई नहीं दिया। दोबारा बोलें या नीचे लिखें / Nothing was heard. Speak again or type below");
+    let result: Draft;
+    if (text) result = draftFrom(text);
+    else {
+      const form = new FormData();
+      form.set("audio", clip!);
+      result = await send<Draft>("/api/listen", { method: "POST", body: form });
+    }
     setDraft(result);
     setTyped(result.transcript);
     setTouched(false);
@@ -119,22 +132,49 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
 
   const save = () => attempt(async () => {
     const { maker, craft, district, material, technique, days, price, materialCost, title, story, transcript } = draft!;
-    const form = new FormData();
-    form.set("draft", JSON.stringify({ maker, craft, district, material, technique, days, price, materialCost, title, story, transcript }));
-    if (photo) form.set("photo", photo);
-    if (voice) form.set("voice", voice);
+    const clean: Draft = { maker, craft, district, material, technique, days, price, materialCost, title, story, transcript };
     if (edit) {
+      const form = new FormData();
+      form.set("draft", JSON.stringify(clean));
+      if (photo) form.set("photo", photo);
+      if (voice) form.set("voice", voice);
       await send(`/api/passports/${edit}`, { method: "PUT", body: form, headers: { "x-owner-token": tokenFor(edit) } });
       setCode(edit);
     } else {
-      const made = await send<{ code: string; token: string }>("/api/passports", { method: "POST", body: form });
-      remember(made);
-      setCode(made.code);
+      const parcel = pack(clean, photo, voice);
+      // Saved first, so closing the tab halfway loses nothing. Some private modes refuse storage.
+      const stored = keep(parcel).then(() => true, () => false);
+      const clear = () => stored.then((yes) => (yes ? discard(parcel.token) : undefined)).catch(() => {});
+      // Slow phone storage must not hold up sending. A leftover copy is harmless: resending makes no duplicate.
+      await Promise.race([stored, new Promise((done) => setTimeout(done, 1500))]);
+      try {
+        await deliver(parcel);
+        void clear();
+      } catch (e) {
+        if (!(e instanceof Later)) {
+          void clear();
+          throw e;
+        }
+        if (!(await stored)) throw e;
+        setHeld(true);
+      }
+      setCode(parcel.code);
       sessionStorage.removeItem(SAVED);
     }
     setStep("done");
     scrollTo({ top: 0 });
   });
+
+  const another = () => {
+    setPhoto(null);
+    setPhotoUrl("");
+    setVoice(null);
+    setTyped("");
+    setDraft(null);
+    setTouched(false);
+    setHeld(false);
+    setStep("photo");
+  };
 
   const perDay = draft?.price && draft.days ? Math.round((draft.price - (draft.materialCost ?? 0)) / draft.days) : null;
   const fair = draft?.days ? draft.days * wage + (draft.materialCost ?? 0) : null;
@@ -233,11 +273,14 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
 
       {step === "done" && (
         <section className="step">
-          <h1><T hi="समिति के पास पहुंच गया" en="Sent to the cooperative" /></h1>
+          <h1 aria-live="polite">{held
+            ? <T hi="आपके फोन में रख लिया" en="Saved on your phone" />
+            : <T hi="समिति के पास पहुंच गया" en="Sent to the cooperative" />}</h1>
+          {held && <p className="note"><T hi="अभी भेज नहीं पाए। नेटवर्क आते ही अपने आप चला जाएगा। पेज बंद हो जाए, तो नेटवर्क में यह साइट एक बार खोल लें।" en="It could not be sent yet. It will go by itself when the network returns. If you close this page, open the site once when you are back online." /></p>}
           <p><T hi="मंज़ूरी मिलते ही QR टैग छप सकेगा। इसका नंबर:" en="The QR tag can be printed once they approve. Its number:" /> <b className="code">{code}</b></p>
           <div className="actions">
-            <Link className="btn" href="/mine"><T hi="मेरा सामान देखें" en="See my work" /></Link>
-            {!edit && <button type="button" className="plain" onClick={() => location.assign("/new")}><T hi="एक और जोड़ें" en="Add another" /></button>}
+            {!held && <Link className="btn" href="/mine"><T hi="मेरा सामान देखें" en="See my work" /></Link>}
+            {!edit && <button type="button" className="plain" onClick={another}><T hi="एक और जोड़ें" en="Add another" /></button>}
           </div>
         </section>
       )}
