@@ -39,6 +39,16 @@ audio { width: min(100%, 24rem); margin-top: 1rem; }
 .btn.gold::after { background: repeating-linear-gradient(90deg, var(--rani) 0 7px, transparent 7px 11px); }
 .plain { background: none; border: 0; padding: .35rem 0; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-underline-offset .2s, text-decoration-color .2s; }
 .plain:hover { text-underline-offset: .15em; text-decoration-color: var(--zari); text-decoration-thickness: 3px; }
+/* Listen: the sound waves ripple while the phone reads aloud */
+.listen { display: inline-flex; align-items: center; gap: .45rem; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .95rem .3rem .75rem; font-weight: 600; color: var(--green); transition: border-color .2s, background .2s, color .2s; }
+.listen svg { width: 1.15rem; height: 1rem; fill: currentColor; }
+.listen .wave { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.listen:hover { border-color: var(--green); }
+.listen.on { background: var(--green); border-color: var(--green); color: #fff; }
+.listen.on .wave { animation: ripple 1s ease-in-out infinite; }
+@keyframes ripple { 50% { opacity: .25; } }
+.listen-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .4rem 0 1rem; }
+.note .listen-row, .rows .listen-row { margin-bottom: 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; }
 
 /* Header and footer carry a temple border, like the edge of a saree */
@@ -101,6 +111,8 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
 .page { padding: 3rem var(--gutter) 0; max-width: 74rem; margin: 0 auto; min-height: 62vh; }
 .empty { display: grid; gap: 1.2rem; justify-items: start; align-content: start; padding-block: 2.5rem; }
 .error { background: #fbe3e3; color: #7d1010; padding: .7rem 1rem; margin-bottom: 1.2rem; border-radius: 3px; }
+.offline { background: var(--zari); color: var(--ink); font-weight: 600; font-size: .95rem; text-align: center; padding: .45rem var(--gutter); max-width: none; animation: drop .35s var(--ease); }
+@keyframes drop { from { transform: translateY(-100%); opacity: 0; } }
 .note { background: #fdefcb; padding: .7rem 1rem; border-radius: 3px; max-width: none; }
 .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; justify-items: start; }
 .field { display: grid; gap: .3rem; width: 100%; align-content: start; }
@@ -223,7 +235,7 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .nav, .foot, .no-print { display: none; }
+  .nav, .foot, .offline, .listen, .no-print { display: none; }
   body { background: #fff; }
   .page { padding: 0; min-height: 0; }
 }

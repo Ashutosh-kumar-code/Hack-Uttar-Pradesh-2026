@@ -11,6 +11,10 @@ const config: NextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
       ],
+    }, {
+      // A stale copy of the worker would keep serving old pages after a deploy.
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
     }];
   },
 };
