@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { listingAloud, scriptOf, spellCode } from "../lib/aloud.ts";
 import { runChecks } from "../lib/checks.ts";
 import { DISTRICTS } from "../lib/districts.ts";
 import { CRAFTS } from "../lib/crafts.ts";
@@ -101,4 +102,16 @@ test("weave is stable per record and changes with it", () => {
   const p = sealed();
   assert.deepEqual(weave(fingerprint(p)), weave(fingerprint({ ...p })));
   assert.notDeepEqual(weave(fingerprint(p)).rows, weave(fingerprint({ ...p, days: 13 })).rows);
+});
+
+test("read aloud: the listing as buyers see it, the tag number letter by letter", () => {
+  const facts = parseSpeech("मेरा नाम सुनीता देवी है। यह रेशम की बनारसी साड़ी है, वाराणसी में बनी। बारह दिन लगे। कीमत आठ हज़ार रुपये।");
+  const said = listingAloud({ ...facts, ...writeListing(facts) });
+  assert.match(said.hi, /सुनीता देवी/);
+  assert.match(said.hi, /कीमत 8000 रुपये।$/);
+  assert.match(said.en, /Price: 8000 rupees\.$/);
+  assert.equal(listingAloud({ title: { hi: "दरी", en: "Durrie" }, story: { hi: "", en: "" }, price: null }).en, "Durrie.");
+  assert.equal(spellCode("N8BN"), "N, 8, B, N");
+  assert.equal(scriptOf("फोटो साफ़ नहीं है"), "hi");
+  assert.equal(scriptOf("Photo is blurry"), "en");
 });

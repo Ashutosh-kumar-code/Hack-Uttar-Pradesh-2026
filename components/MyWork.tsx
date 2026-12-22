@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { scriptOf } from "@/lib/aloud.ts";
 import { digest, fingerprint } from "@/lib/seal.ts";
 import type { Passport } from "@/lib/types.ts";
 import { T } from "./lang.tsx";
 import { readMine, send } from "./mine.ts";
 import { CHANGED, discard, flush, keep, waiting, type Waiting } from "./outbox.ts";
+import { Speak } from "./Speak.tsx";
 import { Weave } from "./Weave.tsx";
 
 const STATUS = {
@@ -13,6 +15,13 @@ const STATUS = {
   returned: { hi: "सुधार चाहिए", en: "Needs a correction" },
   verified: { hi: "मंज़ूर", en: "Approved" },
 };
+
+const Note = ({ text }: { text: string }) => (
+  <>
+    <p>{text}</p>
+    <div className="listen-row"><Speak text={text} lang={scriptOf(text)} label={{ hi: "समिति की बात सुनें", en: "Hear the note" }} /></div>
+  </>
+);
 
 export function MyWork() {
   const [items, setItems] = useState<Passport[] | null>(null);
@@ -63,7 +72,7 @@ export function MyWork() {
             <div>
               <h2><T {...p.title} /></h2>
               <p className={`status ${p.status}`}><T {...STATUS[p.status]} /></p>
-              {p.status === "returned" && <p>{p.entries.at(-1)?.note}</p>}
+              {p.status === "returned" && <Note text={p.entries.at(-1)?.note ?? ""} />}
             </div>
             <div className="row-links">
               {p.status === "verified"

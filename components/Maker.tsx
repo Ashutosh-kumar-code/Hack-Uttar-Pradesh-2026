@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CRAFTS, MATERIALS, TECHNIQUES } from "@/lib/crafts.ts";
+import { listingAloud, scriptOf, spellCode } from "@/lib/aloud.ts";
 import { DISTRICTS } from "@/lib/districts.ts";
 import type { Draft, Passport } from "@/lib/types.ts";
 import { draftFrom, writeListing } from "@/lib/write.ts";
@@ -9,6 +10,7 @@ import { T } from "./lang.tsx";
 import { Later, send, tokenFor } from "./mine.ts";
 import { CHANGED, deliver, discard, keep, pack, waiting } from "./outbox.ts";
 import { Recorder } from "./Recorder.tsx";
+import { Speak, SpeakBoth } from "./Speak.tsx";
 
 const SAVED = "hunar.draft";
 const EXAMPLE = "मेरा नाम सुनीता देवी है। यह रेशम की बनारसी साड़ी है, वाराणसी में हथकरघे पर बनी। बारह दिन लगे। कीमत आठ हज़ार रुपये।";
@@ -230,8 +232,9 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
       {step === "review" && draft && (
         <form className="step" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <h1><T hi="एक बार देख लें" en="Check what we heard" /></h1>
-          {note && <p className="note"><T hi="समिति ने लिखा:" en="The reviewer wrote:" /> {note}</p>}
+          {note && <div className="note"><p><T hi="समिति ने लिखा:" en="The reviewer wrote:" /> {note}</p><div className="listen-row"><Speak text={note} lang={scriptOf(note)} /></div></div>}
           <p><T hi="जो खाली है वह सुनाई नहीं दिया। भर दें या छोड़ दें।" en="Anything blank was not mentioned. Fill it in, or leave it." /></p>
+          <div className="listen-row"><SpeakBoth text={listingAloud(draft)} label={{ hi: "सुनें, ग्राहक क्या पढ़ेगा", en: "Hear what buyers will read" }} /></div>
           <div className="review">
             <div>{photoPicker}</div>
             <div className="fields">
@@ -278,6 +281,7 @@ export function Maker({ serverSpeech, edit }: { serverSpeech: boolean; edit?: st
             : <T hi="समिति के पास पहुंच गया" en="Sent to the cooperative" />}</h1>
           {held && <p className="note"><T hi="अभी भेज नहीं पाए। नेटवर्क आते ही अपने आप चला जाएगा। पेज बंद हो जाए, तो नेटवर्क में यह साइट एक बार खोल लें।" en="It could not be sent yet. It will go by itself when the network returns. If you close this page, open the site once when you are back online." /></p>}
           <p><T hi="मंज़ूरी मिलते ही QR टैग छप सकेगा। इसका नंबर:" en="The QR tag can be printed once they approve. Its number:" /> <b className="code">{code}</b></p>
+          <div className="listen-row"><SpeakBoth text={{ hi: `टैग का नंबर: ${spellCode(code)}`, en: `Tag number: ${spellCode(code)}` }} label={{ hi: "नंबर सुनें", en: "Hear the number" }} /></div>
           <div className="actions">
             {!held && <Link className="btn" href="/mine"><T hi="मेरा सामान देखें" en="See my work" /></Link>}
             {!edit && <button type="button" className="plain" onClick={another}><T hi="एक और जोड़ें" en="Add another" /></button>}

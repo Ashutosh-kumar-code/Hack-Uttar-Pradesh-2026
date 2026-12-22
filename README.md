@@ -11,9 +11,13 @@ Built for Hack Uttar Pradesh 2026, track: ODOP & Cultural Heritage Tech.
 3. **Review** (`/verify`): the cooperative hears the recording and sees questions worth asking, such as a craft rarely made in that district, or a form that contradicts the recording. It approves, or sends the record back with a note.
 4. **Scan** (`/p/CODE`): the buyer's own browser verifies the seal. The printable tag is at `/p/CODE/tag`. If the QR will not scan, the printed number works at `/find`.
 
+## For makers who do not read
+
+Every screen that matters can be heard: the listing before it is sent ("what buyers will read"), the tag number letter by letter, the cooperative's note when a record comes back, and the story on the passport. It uses the phone's own voice (`speechSynthesis`), so it works offline when the phone has a Hindi voice. With no Hindi voice the Hindi button is hidden rather than read in an English accent (`components/Speak.tsx`).
+
 ## Weak networks
 
-Listings are built from words on the phone itself. A finished passport is stored in IndexedDB before it is sent, and goes out when the network returns. The phone's secret token decides the tag number, so a repeated request cannot create a duplicate. The page must already be open to work offline, and speech recognition itself needs a connection; typing does not.
+Listings are built from words on the phone itself. A finished passport is stored in IndexedDB before it is sent, and goes out when the network returns. The phone's secret token decides the tag number, so a repeated request cannot create a duplicate. After one visit with a connection, the maker's pages (`/new`, `/mine`, `/find`) open with none: a service worker (`public/sw.js`) keeps the pages and built files, never the data. The site can be added to the home screen (`app/manifest.ts`). Speech recognition itself needs a connection; typing does not.
 
 ## The seal
 
@@ -46,6 +50,6 @@ Keep `SIGNING_KEY` private and unchanged. Changing it invalidates every passport
 ## Built with
 
 Next.js, React, TypeScript, Supabase, noble-curves and noble-hashes, qrcode, zod. Fonts: Rozha One and Mukta (Google Fonts, OFL).
-Speech: the browser's Web Speech API, or the Google Gemini API when a key is set. Facts are then read by the rule-based parser in `lib/parse.ts`.
+Speech: the browser's Web Speech API (recognition and read-aloud), or the Google Gemini API when a key is set. Facts are then read by the rule-based parser in `lib/parse.ts`.
 
 The three passports marked "Sample" are invented for demonstration.

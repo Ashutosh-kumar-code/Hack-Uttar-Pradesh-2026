@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { SealCheck, Share } from "@/components/SealCheck.tsx";
+import { SpeakBoth } from "@/components/Speak.tsx";
 import { T } from "@/components/lang.tsx";
 import { Weave } from "@/components/Weave.tsx";
+import { listingAloud } from "@/lib/aloud.ts";
 import { craftOf, materialOf, techniqueOf } from "@/lib/crafts.ts";
 import { districtOf } from "@/lib/districts.ts";
 import { publicKey } from "@/lib/env.ts";
@@ -74,7 +76,10 @@ export default async function Page({ params }: Props) {
           {p.transcript && <blockquote lang="hi">{p.transcript}</blockquote>}
           {p.voice && <audio controls preload="none" src={p.voice.url} />}
         </div>
-        <p><T {...p.story} /></p>
+        <div>
+          <p><T {...p.story} /></p>
+          <div className="listen-row"><SpeakBoth text={listingAloud(p)} /></div>
+        </div>
       </section>
 
       <SealCheck p={p} publicKey={publicKey()} />
