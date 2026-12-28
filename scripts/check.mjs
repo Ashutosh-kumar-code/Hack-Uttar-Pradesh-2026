@@ -25,7 +25,17 @@ report(/^https:\/\/[^/]+\/?$/.test(env.NEXT_PUBLIC_SITE_URL ?? ""), "NEXT_PUBLIC
 
 console.log("Supabase");
 const url = report(/^https?:\/\/[^/]+\/?$/.test(env.SUPABASE_URL ?? ""), "SUPABASE_URL", "Copy the project URL from Supabase, without a path.");
-const key = report(env.SUPABASE_SERVICE_ROLE_KEY, "SUPABASE_SERVICE_ROLE_KEY", "Use the server-side key, not the public one.");
+// The public key (sb_publishable_…, or an old JWT with role "anon") cannot write past row level security.
+const role = (k) => {
+  try {
+    return JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString()).role;
+  } catch {
+    return "";
+  }
+};
+const given = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const key = report(given && !given.startsWith("sb_publishable_") && role(given) !== "anon", "SUPABASE_SERVICE_ROLE_KEY",
+  "Use the secret key (sb_secret_…, or the legacy service_role key), not the publishable or anon one.");
 if (url && key) {
   const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
   const table = await db.from("passports").select("code, status, created_at, owner_hash, scans, data").limit(1);
