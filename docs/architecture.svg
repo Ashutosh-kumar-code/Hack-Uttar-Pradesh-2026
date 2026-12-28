@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Hunar Passport architecture</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#10231d"/></marker>
+    <style>
+      .zone { fill: #ffffff; stroke: #cdd6cf; stroke-width: 1.5; }
+      .head { font-size: 21px; font-weight: 700; fill: #0d3a2f; }
+      .sub { font-size: 14px; fill: #4b5f57; }
+      .box { fill: #f1f4ef; stroke: #0d3a2f; stroke-width: 1.4; }
+      .key { fill: #fdefcb; stroke: #b07d10; stroke-width: 1.4; }
+      .seal { fill: #0d3a2f; }
+      .t { font-size: 15px; fill: #10231d; }
+      .s { font-size: 12.5px; fill: #4b5f57; }
+      .w { font-size: 15px; fill: #ffffff; font-weight: 600; }
+      .ws { font-size: 12.5px; fill: #d6e4dc; }
+      .line { stroke: #10231d; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .dash { stroke-dasharray: 5 4; }
+      .lab { font-size: 12.5px; fill: #b3124f; font-weight: 600; }
+    </style>
+  </defs>
+  <rect width="1200" height="640" fill="#f1f4ef"/>
+
+  <!-- Maker's phone -->
+  <rect class="zone" x="30" y="30" width="350" height="580" rx="10"/>
+  <text class="head" x="54" y="68">Maker's phone</text>
+  <text class="sub" x="54" y="90">works with no network after one visit</text>
+  <rect class="box" x="54" y="112" width="302" height="62" rx="6"/>
+  <text class="t" x="70" y="138">Photo + up to 60 s of Hindi speech</text>
+  <text class="s" x="70" y="158">Web Speech API, or Gemini on the server</text>
+  <rect class="box" x="54" y="196" width="302" height="62" rx="6"/>
+  <text class="t" x="70" y="222">Rule-based parser (lib/parse.ts)</text>
+  <text class="s" x="70" y="242">name, craft, district, days, price</text>
+  <rect class="box" x="54" y="280" width="302" height="62" rx="6"/>
+  <text class="t" x="70" y="306">Hindi + English listing, fair-price check</text>
+  <text class="s" x="70" y="326">read aloud with the phone's own voice</text>
+  <rect class="key" x="54" y="364" width="302" height="62" rx="6"/>
+  <text class="t" x="70" y="390">Outbox in IndexedDB</text>
+  <text class="s" x="70" y="410">secret token decides the tag number</text>
+  <rect class="box" x="54" y="448" width="302" height="62" rx="6"/>
+  <text class="t" x="70" y="474">Service worker</text>
+  <text class="s" x="70" y="494">keeps pages and built files, never data</text>
+  <text class="s" x="54" y="560">Sent when the network returns;</text>
+  <text class="s" x="54" y="578">a repeated send makes no duplicate.</text>
+  <path class="line" d="M205 174v20"/><path class="line" d="M205 258v20"/><path class="line" d="M205 342v20"/>
+
+  <!-- Server -->
+  <rect class="zone" x="425" y="30" width="350" height="580" rx="10"/>
+  <text class="head" x="449" y="68">Next.js on Vercel</text>
+  <text class="sub" x="449" y="90">route handlers, server-only keys</text>
+  <rect class="box" x="449" y="112" width="302" height="62" rx="6"/>
+  <text class="t" x="465" y="138">POST /api/passports</text>
+  <text class="s" x="465" y="158">zod validation, idempotent by token</text>
+  <rect class="box" x="449" y="196" width="302" height="62" rx="6"/>
+  <text class="t" x="465" y="222">Supabase Postgres + Storage</text>
+  <text class="s" x="465" y="242">records, photos, voice clips</text>
+  <rect class="box" x="449" y="294" width="302" height="84" rx="6"/>
+  <text class="t" x="465" y="320">Cooperative review desk</text>
+  <text class="s" x="465" y="340">hears the recording, sees questions:</text>
+  <text class="s" x="465" y="358">rare craft for district, form vs. speech</text>
+  <rect class="seal" x="449" y="400" width="302" height="84" rx="6"/>
+  <text class="w" x="465" y="428">Approve = Ed25519 signature</text>
+  <text class="ws" x="465" y="448">over every visible fact + SHA-256</text>
+  <text class="ws" x="465" y="466">of photo and voice; hash-linked log</text>
+  <rect class="box" x="449" y="506" width="302" height="62" rx="6"/>
+  <text class="t" x="465" y="532">Printable QR tag + tag number</text>
+  <text class="s" x="465" y="552">/p/CODE/tag, lookup at /find</text>
+  <path class="line" d="M600 174v20"/><path class="line" d="M600 258v34"/><path class="line" d="M600 378v20"/><path class="line" d="M600 484v20"/>
+
+  <!-- Buyer -->
+  <rect class="zone" x="820" y="30" width="350" height="580" rx="10"/>
+  <text class="head" x="844" y="68">Buyer's phone</text>
+  <text class="sub" x="844" y="90">no app, any camera</text>
+  <rect class="box" x="844" y="112" width="302" height="62" rx="6"/>
+  <text class="t" x="860" y="138">Scan QR, open /p/CODE</text>
+  <text class="s" x="860" y="158">maker, district, days, price, voice</text>
+  <rect class="seal" x="844" y="196" width="302" height="84" rx="6"/>
+  <text class="w" x="860" y="224">Seal checked in the browser</text>
+  <text class="ws" x="860" y="244">signature, photo hash, voice hash</text>
+  <text class="ws" x="860" y="262">(noble-curves, noble-hashes)</text>
+  <rect class="box" x="844" y="302" width="302" height="62" rx="6"/>
+  <text class="t" x="860" y="328">Woven motif from the fingerprint</text>
+  <text class="s" x="860" y="348">a changed record looks different</text>
+  <rect class="box" x="844" y="386" width="302" height="62" rx="6"/>
+  <text class="t" x="860" y="412">Share on WhatsApp, hear the story</text>
+  <text class="s" x="860" y="432">Hindi or English</text>
+  <path class="line" d="M995 174v20"/><path class="line" d="M995 280v20"/><path class="line" d="M995 364v20"/>
+
+  <!-- Flows between zones -->
+  <path class="line" d="M356 395H400V143h47"/>
+  <text class="lab" x="388" y="130" text-anchor="middle">send</text>
+  <path class="line dash" d="M751 537h40V143h51"/>
+  <text class="lab" x="797" y="130" text-anchor="middle">scan</text>
+</svg>

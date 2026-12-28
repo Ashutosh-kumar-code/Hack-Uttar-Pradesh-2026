@@ -7,3 +7,6 @@ data
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Submission files (deck, video script), kept out of the repository
+submission

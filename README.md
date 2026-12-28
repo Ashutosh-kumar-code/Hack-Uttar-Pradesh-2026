@@ -4,6 +4,13 @@ A maker describes a handmade piece aloud in Hindi. It becomes a Hindi and Englis
 
 Built for Hack Uttar Pradesh 2026, track: ODOP & Cultural Heritage Tech.
 
+<p>
+  <img src="docs/screens/speak.png" width="200" alt="The maker speaks or types in Hindi">
+  <img src="docs/screens/wage.png" width="200" alt="Review: price, private material cost, and earnings per day">
+  <img src="docs/screens/passport.png" width="200" alt="The sealed passport a buyer sees">
+  <img src="docs/screens/tampered.png" width="200" alt="One number changed: the seal breaks and the motif changes">
+</p>
+
 ## How it works
 
 1. **Speak** (`/new`): photo, then up to 60 seconds of speech. Facts are pulled from the words: name, craft, district, material, method, days, price. Anything not said stays blank.
@@ -18,6 +25,14 @@ Every screen that matters can be heard: the listing before it is sent ("what buy
 ## Weak networks
 
 Listings are built from words on the phone itself. A finished passport is stored in IndexedDB before it is sent, and goes out when the network returns. The phone's secret token decides the tag number, so a repeated request cannot create a duplicate. After one visit with a connection, the maker's pages (`/new`, `/mine`, `/find`) open with none: a service worker (`public/sw.js`) keeps the pages and built files, never the data. The site can be added to the home screen (`app/manifest.ts`). Speech recognition itself needs a connection; typing does not.
+
+## Architecture
+
+![Maker's phone, Next.js server with Supabase and the cooperative desk, and the buyer's phone that checks the seal](docs/architecture.svg)
+
+The cooperative's review desk:
+
+![Review desk with a question about the district](docs/screens/desk.png)
 
 ## The seal
 
