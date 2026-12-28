@@ -53,6 +53,17 @@ unit(30, "महीना महीने महीनों माह mahina ma
 const RUPEES = new Set(["रुपये", "रुपए", "रुपया", "रूपये", "रुपयों", "rupaye", "rupay", "rupees", "rupee", "rs"].map(fold));
 const COST_WORDS = new Set(["लागत", "धागा", "धागे", "सामान", "कच्चा", "lagat", "dhaga", "dhage", "cost"].map(fold));
 
+const PRICE_WORDS = new Set(["कीमत", "दाम", "मूल्य", "kimat", "keemat", "qeemat", "daam", "dam", "price"].map(fold));
+
+/** The nearest of "लागत" or "कीमत" in the three words before an amount, so "लागत 2000 कीमत 6000" splits right. */
+function moneyWordBefore(tokens: string[], i: number): "cost" | "price" | null {
+  for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+    if (COST_WORDS.has(tokens[j])) return "cost";
+    if (PRICE_WORDS.has(tokens[j])) return "price";
+  }
+  return null;
+}
+
 function quantities(tokens: string[]) {
   let days: number | null = null;
   let price: number | null = null;
@@ -64,9 +75,14 @@ function quantities(tokens: string[]) {
     const value = readNumber(tokens.slice(i, end));
     const next = tokens[end] ?? "";
     if (DAY_UNITS[next]) days ??= value * DAY_UNITS[next];
-    else if (RUPEES.has(next)) {
-      const before = tokens.slice(Math.max(0, i - 3), i);
-      if (before.some((t) => COST_WORDS.has(t))) materialCost ??= value;
+    else {
+      const word = moneyWordBefore(tokens, i);
+      // "लागत तीन हज़ार" is money even without "रुपये"; "धागा दो किलो" is not.
+      if (!RUPEES.has(next) && (!word || value < 10)) {
+        i = end;
+        continue;
+      }
+      if (word === "cost") materialCost ??= value;
       else price ??= value;
     }
     i = end;

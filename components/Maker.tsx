@@ -13,7 +13,7 @@ import { Recorder } from "./Recorder.tsx";
 import { Speak, SpeakBoth } from "./Speak.tsx";
 
 const SAVED = "hunar.draft";
-const EXAMPLE = "मेरा नाम सुनीता देवी है। यह रेशम की बनारसी साड़ी है, वाराणसी में हथकरघे पर बनी। बारह दिन लगे। कीमत आठ हज़ार रुपये।";
+const EXAMPLE = "मेरा नाम सुनीता देवी है। यह रेशम की बनारसी साड़ी है, वाराणसी में हथकरघे पर बनी। बारह दिन लगे। धागे की लागत तीन हज़ार। कीमत आठ हज़ार रुपये।";
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 async function shrink(file: File): Promise<Blob> {

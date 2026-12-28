@@ -115,3 +115,17 @@ test("read aloud: the listing as buyers see it, the tag number letter by letter"
   assert.equal(scriptOf("फोटो साफ़ नहीं है"), "hi");
   assert.equal(scriptOf("Photo is blurry"), "en");
 });
+
+test("cost and price are heard without the word rupees", () => {
+  const both = parseSpeech("रेशम की बनारसी साड़ी है, बारह दिन लगे। लागत तीन हज़ार। कीमत आठ हज़ार पाँच सौ रुपये।");
+  assert.deepEqual([both.days, both.materialCost, both.price], [12, 3000, 8500]);
+  assert.equal(parseSpeech("कीमत आठ हज़ार").price, 8000);
+  const near = parseSpeech("लागत 2000 कीमत 6000");
+  assert.deepEqual([near.materialCost, near.price], [2000, 6000]);
+  const latin = parseSpeech("kimat 5000 hai, lagat 1500");
+  assert.deepEqual([latin.price, latin.materialCost], [5000, 1500]);
+  assert.equal(parseSpeech("दाम: ₹4,800").price, 4800);
+  // Small counts next to these words are not money.
+  const thread = parseSpeech("धागा दो किलो लगा");
+  assert.deepEqual([thread.materialCost, thread.price], [null, null]);
+});
