@@ -11,6 +11,9 @@ create index if not exists passports_by_status on passports (status, created_at 
 
 -- Only the server (service role) touches this table. No policies means no public access.
 alter table passports enable row level security;
+-- Newer projects no longer grant table access by default, so give it to the server key only.
+revoke all on table passports from anon, authenticated;
+grant select, insert, update, delete on table passports to service_role;
 
 create or replace function count_scan(p_code text) returns integer
 language sql security definer set search_path = public as $$
