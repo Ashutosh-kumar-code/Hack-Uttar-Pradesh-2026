@@ -1,4 +1,5 @@
 "use client";
+import { roman } from "@/lib/roman.ts";
 import type { Both } from "@/lib/types.ts";
 
 /** Both languages are rendered; CSS shows the chosen one, so switching is instant. */
@@ -8,6 +9,9 @@ export const T = ({ hi, en }: Both) => (
     <span className="en" lang="en">{en}</span>
   </>
 );
+
+/** A person's name: as written on the Hindi page, in Latin letters on the English one. */
+export const Name = ({ name }: { name: string }) => <T hi={name} en={roman(name)} />;
 
 export function LangToggle() {
   const flip = () => {

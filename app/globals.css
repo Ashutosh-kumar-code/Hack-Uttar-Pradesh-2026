@@ -13,6 +13,8 @@
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.65 var(--body), sans-serif; overflow-x: hidden; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+body > main { flex: 1; }
 html[data-lang="en"] .hi, html[data-lang="hi"] .en { display: none; }
 h1, h2, h3 { font-family: var(--display), serif; font-weight: 400; line-height: 1.25; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 5.2vw, 3.1rem); }
@@ -182,7 +184,11 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
 .booklet dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin: 0; }
 .booklet dt { font-size: .95rem; color: var(--soft); line-height: 1.3; }
 .booklet dd { margin: 0; font-weight: 700; font-size: 1.12rem; overflow-wrap: anywhere; }
-.mrz { grid-column: 1 / -1; max-width: none; padding: 1rem clamp(1rem, 3vw, 2rem); background: #e4ebe5; font: 500 clamp(.62rem, 1.95vw, 1.5rem)/1.6 "OCR B", Consolas, ui-monospace, monospace; letter-spacing: .5em; white-space: nowrap; overflow: hidden; }
+.ident { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2.5rem; padding: 1rem clamp(1.3rem, 3.5vw, 2.6rem); background: #e4ebe5; }
+.ident p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; max-width: none; }
+.ident p > span { font-size: .95rem; color: var(--soft); }
+.ident b { font: 600 1.05rem/1.4 Consolas, ui-monospace, monospace; letter-spacing: .12em; }
+.ident .small { flex-basis: 100%; }
 .story { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 3rem; align-items: end; }
 .story h2 { margin-bottom: 1rem; }
 .seal { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.5rem; background: #dfeae3; transition: background .4s; overflow: hidden; }
@@ -203,6 +209,7 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
 .tag h1 { font-size: 1.35rem; }
 .tag h1 small { display: block; font: 400 .95rem/1.4 var(--body), sans-serif; }
 .tag p { line-height: 1.4; }
+.tag-maker small { display: block; font-size: .85rem; color: var(--soft); }
 .qr { width: 32mm; margin: 1mm 0; }
 .qr svg { display: block; width: 100%; }
 .tag-help { font-size: .88rem; }
@@ -226,7 +233,6 @@ html[data-lang="en"] .utterance mark::after { content: attr(data-en); }
   .nav nav { gap: .5rem; font-size: .94rem; }
   .nav nav a { white-space: nowrap; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1rem; }
-  .mrz { letter-spacing: .26em; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .seal { grid-template-columns: minmax(0, 1fr); }
   .seal .weave { width: 9rem; }

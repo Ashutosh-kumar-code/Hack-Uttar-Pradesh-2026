@@ -53,7 +53,7 @@ export function MyWork() {
       <ul className="rows">
         {held.map((w) => (
           <li key={w.token}>
-            <Weave hash={digest(w.code)} />
+            <Weave hash={digest(w.code)} craft={w.draft.craft} />
             <div>
               <h2><T {...w.draft.title} /></h2>
               {w.problem
@@ -68,7 +68,7 @@ export function MyWork() {
         ))}
         {items.map((p) => (
           <li key={p.code}>
-            {p.photo ? <img src={p.photo.url} alt="" /> : <Weave hash={fingerprint(p)} />}
+            {p.photo ? <img src={p.photo.url} alt="" /> : <Weave hash={fingerprint(p)} craft={p.craft} />}
             <div>
               <h2><T {...p.title} /></h2>
               <p className={`status ${p.status}`}><T {...STATUS[p.status]} /></p>

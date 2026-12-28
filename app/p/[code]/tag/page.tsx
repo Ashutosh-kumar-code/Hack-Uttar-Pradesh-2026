@@ -4,6 +4,7 @@ import { PrintButton } from "@/components/SealCheck.tsx";
 import { T } from "@/components/lang.tsx";
 import { Weave } from "@/components/Weave.tsx";
 import { districtOf } from "@/lib/districts.ts";
+import { roman } from "@/lib/roman.ts";
 import { fingerprint } from "@/lib/seal.ts";
 import { findPassport, siteUrl } from "@/lib/server.ts";
 
@@ -17,10 +18,10 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   return (
     <div className="page tag-page">
       <div className="tag">
-        <Weave hash={fingerprint(p)} />
+        <Weave hash={fingerprint(p)} craft={p.craft} />
         <div className="tag-body">
           <h1><span lang="hi">{p.title.hi}</span><small lang="en">{p.title.en}</small></h1>
-          <p>{p.maker}{d && `, ${d.hi}`}</p>
+          <p className="tag-maker"><span lang="hi">{p.maker}{d && `, ${d.hi}`}</span><small lang="en">{roman(p.maker)}{d && `, ${d.en}`}</small></p>
           <div className="qr" role="img" aria-label={`QR ${p.code}`} dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="tag-help"><span lang="hi">स्कैन करें। बूटा मिलाएं।</span> <span lang="en">Scan, then match the motif.</span></p>
           <p className="code">{p.code}</p>

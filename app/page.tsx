@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/Card.tsx";
 import { HomePlay } from "@/components/HomePlay.tsx";
-import { T } from "@/components/lang.tsx";
+import { Name, T } from "@/components/lang.tsx";
 import { Weave } from "@/components/Weave.tsx";
 import { samples } from "@/lib/samples.ts";
 import { fingerprint } from "@/lib/seal.ts";
@@ -27,9 +27,9 @@ export default async function Home() {
         </div>
         <Link href={`/p/${hero.code}`} className="hang">
           <span className="hang-tag">
-            <Weave hash={fingerprint(hero)} animate />
+            <Weave hash={fingerprint(hero)} craft={hero.craft} animate />
             <b><T {...hero.title} /></b>
-            <span>{hero.maker}, <T hi="वाराणसी (नमूना)" en="Varanasi (sample)" /></span>
+            <span><Name name={hero.maker} />, <T hi="वाराणसी (नमूना)" en="Varanasi (sample)" /></span>
           </span>
         </Link>
       </section>

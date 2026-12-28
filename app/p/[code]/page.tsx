@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { SealCheck, Share } from "@/components/SealCheck.tsx";
 import { SpeakBoth } from "@/components/Speak.tsx";
-import { T } from "@/components/lang.tsx";
+import { Name, T } from "@/components/lang.tsx";
 import { Weave } from "@/components/Weave.tsx";
 import { listingAloud } from "@/lib/aloud.ts";
-import { craftOf, materialOf, techniqueOf } from "@/lib/crafts.ts";
+import { materialOf, techniqueOf } from "@/lib/crafts.ts";
 import { districtOf } from "@/lib/districts.ts";
 import { publicKey } from "@/lib/env.ts";
 import { fingerprint } from "@/lib/seal.ts";
@@ -47,27 +47,30 @@ export default async function Page({ params }: Props) {
     );
 
   const print = fingerprint(p);
-  const [craft, material, technique, district] = [craftOf(p.craft), materialOf(p.material), techniqueOf(p.technique), districtOf(p.district)];
-  const strip = (s: string, n: number) => s.toUpperCase().replace(/[^A-Z0-9<]+/g, "<").padEnd(n, "<").slice(0, n);
+  const [material, technique, district] = [materialOf(p.material), techniqueOf(p.technique), districtOf(p.district)];
   return (
     <div className="page passport">
       {p.sample && <p className="note"><T hi="यह नमूना है। इसमें दिए नाम असली कारीगरों के नहीं हैं।" en="This is a sample. The people named in it are not real." /></p>}
       <article className="booklet">
-        <div className="booklet-photo">{p.photo ? <img src={p.photo.url} alt={p.title.en} /> : <Weave hash={print} animate />}</div>
+        <div className="booklet-photo">{p.photo ? <img src={p.photo.url} alt={p.title.en} /> : <Weave hash={print} craft={p.craft} animate />}</div>
         <div className="booklet-data">
           <h1><T {...p.title} /></h1>
           <dl>
-            <Row hi="कारीगर" en="Maker">{p.maker}</Row>
+            <Row hi="कारीगर" en="Maker"><Name name={p.maker} /></Row>
             {district && <Row hi="ज़िला" en="District"><T hi={district.hi} en={district.en} /></Row>}
             {material && <Row hi="सामग्री" en="Material"><T hi={material.hi} en={material.en} /></Row>}
             {technique && <Row hi="तरीका" en="Method"><T hi={technique.hi} en={technique.en} /></Row>}
             {p.days ? <Row hi="मेहनत" en="Work"><T hi={`${p.days} दिन`} en={`${p.days} days`} /></Row> : null}
             {p.price ? <Row hi="कीमत" en="Price">₹{p.price.toLocaleString("en-IN")}</Row> : null}
-            <Row hi="मुहर" en="Sealed by">{p.approval!.by}</Row>
+            <Row hi="मुहर" en="Sealed by"><Name name={p.approval!.by} /></Row>
             <Row hi="तारीख" en="Date"><When iso={p.approval!.at} /></Row>
           </dl>
         </div>
-        <p className="mrz" aria-hidden="true">{`P<IND${strip(`${district?.en}<<${craft?.en}`, 31)}`}<br />{`${strip(p.code, 9)}${strip(print, 27)}`}</p>
+        <div className="ident">
+          <p><span><T hi="टैग नंबर" en="Tag number" /></span><b>{p.code}</b></p>
+          <p><span><T hi="रिकॉर्ड की पहचान" en="Record fingerprint" /></span><b>{print.slice(0, 16).toUpperCase().match(/.{4}/g)!.join(" ")}</b></p>
+          <p className="small"><T hi="जानकारी में एक अक्षर भी बदले, तो यह पहचान और ऊपर का बूटा, दोनों बदल जाते हैं।" en="Change even one letter of the record and this fingerprint and the motif above both change." /></p>
+        </div>
       </article>
 
       <section className="story">
@@ -87,7 +90,7 @@ export default async function Page({ params }: Props) {
       <section className="journey">
         <h2><T hi="अब तक का सफ़र" en="Its journey so far" /></h2>
         <ol>
-          {p.entries.map((e) => <li key={e.hash}><b><T {...EVENTS[e.type]} /></b><span>{e.by}, <When iso={e.at} /></span></li>)}
+          {p.entries.map((e) => <li key={e.hash}><b><T {...EVENTS[e.type]} /></b><span><Name name={e.by} />, <When iso={e.at} /></span></li>)}
         </ol>
         {!p.sample && p.scans > 0 && <p><T hi={`अब तक ${p.scans} बार देखा गया। आपका टैग नया है और गिनती बहुत ज़्यादा है, तो विक्रेता से पूछें।`} en={`Opened ${p.scans} times so far. If your tag is new and this number is high, ask the seller about it.`} /></p>}
       </section>

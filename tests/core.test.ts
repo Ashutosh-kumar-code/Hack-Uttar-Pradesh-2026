@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { listingAloud, scriptOf, spellCode } from "../lib/aloud.ts";
 import { runChecks } from "../lib/checks.ts";
+import { roman } from "../lib/roman.ts";
 import { DISTRICTS } from "../lib/districts.ts";
 import { CRAFTS } from "../lib/crafts.ts";
 import { codeFor, readCode } from "../lib/code.ts";
@@ -128,4 +129,25 @@ test("cost and price are heard without the word rupees", () => {
   // Small counts next to these words are not money.
   const thread = parseSpeech("धागा दो किलो लगा");
   assert.deepEqual([thread.materialCost, thread.price], [null, null]);
+});
+
+test("names in Latin letters for the English page", () => {
+  const cases = { "सुनीता देवी": "Sunita Devi", "शबनम बानो": "Shabnam Bano", "रामजतन प्रजापति": "Ramjatan Prajapati", "मीना देवी": "Meena Devi",
+    "मोहम्मद ज़ुबैर": "Mohammad Zubair", "लक्ष्मी": "Lakshmi", "संदीप": "Sandip", "नमूना समिति (Sample)": "Namuna Samiti (Sample)", "Ravi Kumar": "Ravi Kumar" };
+  for (const [hi, en] of Object.entries(cases)) assert.equal(roman(hi), en);
+  const facts = parseSpeech("मेरा नाम शबनम बानो है। चिकनकारी, लखनऊ।");
+  assert.match(writeListing(facts).story.en, /^This is the work of Shabnam Bano\./);
+});
+
+test("each craft is drawn in its own family, and tampering still shows", () => {
+  const p = sealed();
+  const look = (craft: string, q = p) => weave(fingerprint(q), craft);
+  for (const craft of ["banarasi-saree", "chikankari", "black-pottery", "block-print"]) {
+    assert.deepEqual(look(craft), look(craft, { ...p }));
+    assert.notDeepEqual(look(craft).rows, look(craft, { ...p, days: 13 }).rows, craft);
+  }
+  assert.notDeepEqual(look("black-pottery").rows, look("block-print").rows);
+  assert.equal(look("chikankari").yarn.main, "#ffffff");
+  assert.equal(look("black-pottery").yarn.ground, "#17140f");
+  assert.deepEqual(weave(fingerprint(p), "not-a-craft"), weave(fingerprint(p)));
 });

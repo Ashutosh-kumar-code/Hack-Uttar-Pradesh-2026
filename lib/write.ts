@@ -1,6 +1,7 @@
 import { craftOf, materialOf, techniqueOf } from "./crafts.ts";
 import { districtOf } from "./districts.ts";
 import { fold, parseSpeech } from "./parse.ts";
+import { roman } from "./roman.ts";
 import type { Both, Draft, Facts } from "./types.ts";
 
 /** Listing text built only from known facts. Hindi phrasing avoids gendered verbs. */
@@ -19,7 +20,7 @@ export function writeListing(f: Facts): { title: Both; story: Both } {
   const en: string[] = [];
   if (f.maker) {
     hi.push(`यह काम ${f.maker} के हाथों का है।`);
-    en.push(`This is the work of ${f.maker}.`);
+    en.push(`This is the work of ${roman(f.maker)}.`);
   }
   if (district) {
     hi.push(`इसे ${district.hi}, उत्तर प्रदेश में बनाया गया।`);

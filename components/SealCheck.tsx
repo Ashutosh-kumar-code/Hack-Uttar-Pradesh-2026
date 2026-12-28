@@ -31,7 +31,7 @@ export function SealCheck({ p, publicKey }: { p: Passport; publicKey: string }) 
   const waiting = valid === null || (valid && files === "checking");
   return (
     <section className={`seal ${waiting ? "" : valid ? "good" : "bad"}`}>
-      <Weave hash={fingerprint(shown)} animate />
+      <Weave hash={fingerprint(shown)} craft={shown.craft} animate />
       <div>
         <h2 aria-live="polite">{waiting ? <T hi="मुहर जांच रहे हैं…" en="Checking the seal…" />
           : valid ? <T hi="मुहर सही है" en="The seal is intact" /> : <T hi="मुहर टूट गई" en="The seal is broken" />}</h2>

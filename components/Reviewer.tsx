@@ -6,7 +6,7 @@ import { craftOf, materialOf, techniqueOf } from "@/lib/crafts.ts";
 import { districtOf } from "@/lib/districts.ts";
 import { fingerprint } from "@/lib/seal.ts";
 import type { Passport } from "@/lib/types.ts";
-import { T } from "./lang.tsx";
+import { Name, T } from "./lang.tsx";
 import { send } from "./mine.ts";
 import { Weave } from "./Weave.tsx";
 
@@ -55,10 +55,10 @@ function Case({ p, onSettled }: { p: Passport; onSettled: () => void }) {
   const facts = [craftOf(p.craft), materialOf(p.material), techniqueOf(p.technique), districtOf(p.district)].filter((f) => f !== undefined);
   return (
     <article className="case">
-      <div className="case-photo">{p.photo ? <img src={p.photo.url} alt={p.title.en} /> : <Weave hash={fingerprint(p)} />}</div>
+      <div className="case-photo">{p.photo ? <img src={p.photo.url} alt={p.title.en} /> : <Weave hash={fingerprint(p)} craft={p.craft} />}</div>
       <div>
         <h2><T {...p.title} /></h2>
-        <p><b>{p.maker}</b>{facts.map((f) => <span key={f.key}>, <T hi={f.hi} en={f.en} /></span>)}{p.price ? `, ₹${p.price.toLocaleString("en-IN")}` : ""}</p>
+        <p><b><Name name={p.maker} /></b>{facts.map((f) => <span key={f.key}>, <T hi={f.hi} en={f.en} /></span>)}{p.price ? `, ₹${p.price.toLocaleString("en-IN")}` : ""}</p>
         <p><T {...p.story} /></p>
         {p.transcript && <blockquote lang="hi">{p.transcript}</blockquote>}
         {p.voice && <audio controls preload="none" src={p.voice.url} />}
